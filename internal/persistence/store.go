@@ -69,6 +69,7 @@ func (s *Store) Create(c *domain.Case, rec IdempotencyRecord) (*Snapshot, error)
 	if _, err := os.Stat(s.snapshotPath(c.CaseID)); err == nil {
 		return nil, errors.New("案件标识已存在")
 	}
+	rec.Body = cloneBytes(rec.Body)
 	snap := &Snapshot{Case: c.Clone(), Idempotency: map[string]IdempotencyRecord{rec.RequestID: rec}, UpdatedAt: rec.CreatedAt}
 	auditSize := fileSize(s.auditPath(c.CaseID))
 	if err := s.appendEventUnlocked(c.CaseID, c.Events[len(c.Events)-1]); err != nil {
@@ -78,7 +79,9 @@ func (s *Store) Create(c *domain.Case, rec IdempotencyRecord) (*Snapshot, error)
 		_ = os.Truncate(s.auditPath(c.CaseID), auditSize)
 		return nil, err
 	}
-	s.idempotencyCache[idempotencyCacheKey{caseID: c.CaseID, requestID: rec.RequestID}] = rec
+	stored := snap.Idempotency[rec.RequestID]
+	stored.Body = cloneBytes(stored.Body)
+	s.idempotencyCache[idempotencyCacheKey{caseID: c.CaseID, requestID: rec.RequestID}] = stored
 	return cloneSnapshot(snap), nil
 }
 func (s *Store) Commit(c *domain.Case, event domain.Event, rec IdempotencyRecord, archive []byte, archiveDigest string) error {
@@ -105,6 +108,7 @@ func (s *Store) Commit(c *domain.Case, event domain.Event, rec IdempotencyRecord
 		return err
 	}
 	snap.Case = c.Clone()
+	rec.Body = cloneBytes(rec.Body)
 	snap.Idempotency[rec.RequestID] = rec
 	snap.UpdatedAt = rec.CreatedAt
 	if archive != nil {
@@ -115,7 +119,9 @@ func (s *Store) Commit(c *domain.Case, event domain.Event, rec IdempotencyRecord
 		_ = os.Truncate(s.auditPath(c.CaseID), auditSize)
 		return err
 	}
-	s.idempotencyCache[idempotencyCacheKey{caseID: c.CaseID, requestID: rec.RequestID}] = rec
+	cached := snap.Idempotency[rec.RequestID]
+	cached.Body = cloneBytes(cached.Body)
+	s.idempotencyCache[idempotencyCacheKey{caseID: c.CaseID, requestID: rec.RequestID}] = cached
 	return nil
 }
 
@@ -134,6 +140,7 @@ func (s *Store) Idempotency(id, requestID, fingerprint string) (IdempotencyRecor
 		if r.Fingerprint != fingerprint {
 			return IdempotencyRecord{}, false, &IdempotencyConflict{}
 		}
+		r.Body = cloneBytes(r.Body)
 		return r, true, nil
 	}
 	snap, err := s.loadUnlocked(id)
@@ -147,7 +154,10 @@ func (s *Store) Idempotency(id, requestID, fingerprint string) (IdempotencyRecor
 	if r.Fingerprint != fingerprint {
 		return IdempotencyRecord{}, false, &IdempotencyConflict{}
 	}
-	s.idempotencyCache[key] = r
+	cached := r
+	cached.Body = cloneBytes(r.Body)
+	s.idempotencyCache[key] = cached
+	r.Body = cloneBytes(r.Body)
 	return r, true, nil
 }
 func (s *Store) Archive(id string) ([]byte, string, error) {

@@ -28,6 +28,14 @@ func canonicalJSON(v any) ([]byte, error) {
 	}
 	return bytes.TrimSpace(b.Bytes()), nil
 }
+func cloneBytes(b []byte) []byte {
+	if b == nil {
+		return nil
+	}
+	out := make([]byte, len(b))
+	copy(out, b)
+	return out
+}
 func cloneSnapshot(v *Snapshot) *Snapshot {
 	b, _ := json.Marshal(v)
 	var n Snapshot
