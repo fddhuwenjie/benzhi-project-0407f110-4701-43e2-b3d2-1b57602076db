@@ -174,7 +174,7 @@ func (s *Service) StartTreatment(caseID string, cmd SimpleCommand) (CommandResul
 	}
 	result, err := s.execute(caseID, cmd.Meta, cmd, func(c *domain.Case, n time.Time) (domain.Event, error) { return c.StartTreatment(cmd.Meta.ActorID, n) })
 	if err != nil {
-		return CommandResult{}, errors.New(err.Error())
+		return CommandResult{}, err
 	}
 	return result, nil
 }
@@ -187,7 +187,7 @@ func (s *Service) RecordBatch(caseID string, cmd BatchCommand) (CommandResult, e
 		return c.RecordBatch(cmd.Batch, n)
 	})
 	if err != nil {
-		return CommandResult{}, errors.New(err.Error())
+		return CommandResult{}, err
 	}
 	return result, nil
 }
@@ -199,7 +199,7 @@ func (s *Service) Correct(caseID string, cmd CorrectionCommand) (CommandResult, 
 		return c.AddDeviationDetails(cmd.DeviationID, cmd.ContainmentAction, cmd.CorrectiveAction, cmd.Meta.ActorID, n)
 	})
 	if err != nil {
-		return CommandResult{}, errors.New(err.Error())
+		return CommandResult{}, err
 	}
 	return result, nil
 }
@@ -211,7 +211,7 @@ func (s *Service) Retest(caseID string, cmd RetestCommand) (CommandResult, error
 		return c.ResolveDeviation(cmd.DeviationID, cmd.TemperatureC, cmd.HumidityPercent, cmd.Meta.ActorID, n)
 	})
 	if err != nil {
-		return CommandResult{}, errors.New(err.Error())
+		return CommandResult{}, err
 	}
 	return result, nil
 }
@@ -223,7 +223,7 @@ func (s *Service) Observe(caseID string, cmd ObservationCommand) (CommandResult,
 		return c.RecordObservation(cmd.Window, cmd.Meta.ActorID, n)
 	})
 	if err != nil {
-		return CommandResult{}, errors.New(err.Error())
+		return CommandResult{}, err
 	}
 	return result, nil
 }
@@ -236,7 +236,7 @@ func (s *Service) Accept(caseID string, cmd AcceptanceCommand) (CommandResult, e
 		return c.DecideAcceptance(cmd.Decision, n)
 	})
 	if err != nil {
-		return CommandResult{}, errors.New(err.Error())
+		return CommandResult{}, err
 	}
 	return result, nil
 }
