@@ -108,6 +108,7 @@ func (s *Service) Create(cmd CreateCommand) (CommandResult, error) {
 	if _, err = s.store.Create(c, rec); err != nil {
 		return CommandResult{}, err
 	}
+	s.invalidateReview(cmd.CaseID)
 	res.StatusCode = 201
 	return res, nil
 }
@@ -150,6 +151,7 @@ func (s *Service) execute(caseID string, meta Meta, command any, fn mutation) (C
 	if err = s.store.Commit(c, event, rec, nil, ""); err != nil {
 		return CommandResult{}, err
 	}
+	s.invalidateReview(caseID)
 	return res, nil
 }
 func (s *Service) FreezeBaseline(caseID string, cmd SimpleCommand) (CommandResult, error) {

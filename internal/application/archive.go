@@ -70,6 +70,7 @@ func (s *Service) Seal(caseID string, cmd SealCommand) (CommandResult, error) {
 	if err = s.store.Commit(c, event, rec, body, digest); err != nil {
 		return CommandResult{}, err
 	}
+	s.invalidateReview(caseID)
 	return res, nil
 }
 func (s *Service) DownloadArchive(caseID string) ([]byte, string, error) {

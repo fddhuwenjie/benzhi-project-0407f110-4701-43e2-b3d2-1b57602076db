@@ -119,6 +119,14 @@ func (s *Service) Review(caseID string) (ReviewDossier, error) {
 	return dossier, nil
 }
 
+// invalidateReview drops the cached review dossier for a case after a successful
+// mutation so the next request rebuilds it from the latest snapshot.
+func (s *Service) invalidateReview(caseID string) {
+	s.reviewMu.Lock()
+	delete(s.reviewCache, caseID)
+	s.reviewMu.Unlock()
+}
+
 func uniqueStrings(values []string) []string {
 	if len(values) == 0 {
 		return []string{}
