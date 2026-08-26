@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>壁画微生物侵染治理见证台</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header><div><span class="eyebrow">CONSERVATION WITNESS</span><h1>壁画微生物侵染治理见证台</h1><p>把每一道治理门禁变成可复核的现场事实。</p></div><div id="integrity" class="seal">尚未选择案件</div></header>
+<main>
+<aside><section><h2>治理案件</h2><button id="new-case" class="primary">＋ 登记新案件</button><div id="case-list"></div></section><section class="legend"><h3>门禁图例</h3><p><i class="dot active"></i> 当前门禁</p><p><i class="dot done"></i> 已冻结事实</p><p><i class="dot"></i> 后续步骤</p></section></aside>
+<article>
+<div id="empty" class="empty"><div class="mark">菌</div><h2>选择或登记治理案件</h2><p>从不可覆写的病害基线开始，逐区形成证据链。</p></div>
+<div id="workspace" hidden>
+<section class="case-head"><div><span id="case-id" class="mono"></span><h2 id="case-title"></h2><p id="case-place"></p></div><div><span id="status" class="status"></span><strong id="progress"></strong></div></section>
+<nav id="gates"></nav>
+<section class="metrics"><div><small>治理分区</small><b id="zone-count">0</b></div><div><small>确认批次</small><b id="batch-count">0</b></div><div><small>偏差记录</small><b id="deviation-count">0</b></div><div><small>观察窗口</small><b id="window-count">0</b></div></section>
+<section class="panel"><div class="panel-title"><h3>当前门禁操作</h3><span id="revision" class="mono"></span></div><p id="action-help"></p><label>操作类型<select id="action"></select></label><label>操作人 / 专家标识<input id="actor" value="engineer-01"></label><label>强类型命令 JSON<textarea id="payload" rows="14"></textarea></label><div class="actions"><button id="submit" class="primary">确认并提交</button><button id="refresh">刷新案件</button><a id="download" hidden>下载证据归档</a><button id="verify" hidden>重新校验归档</button></div><pre id="message"></pre></section>
+<section class="panel"><h3>壁画分区与处置批次</h3><div class="table-wrap"><table><thead><tr><th>顺序</th><th>分区</th><th>材料</th><th>基线面积</th><th>风险</th><th>处置</th></tr></thead><tbody id="zones"></tbody></table></div></section>
+<div class="columns"><section class="panel"><h3>偏差纠正</h3><div id="deviations"></div></section><section class="panel"><h3>复发观察窗口</h3><div id="windows"></div></section></div>
+<section class="panel"><h3>验收章节与缺口定位</h3><div id="review"></div></section>
+<section class="panel"><h3>独立验收与事件时间线</h3><div id="decisions"></div><ol id="timeline"></ol></section>
+</div></article></main>
+<dialog id="create-dialog"><form method="dialog"><div class="panel-title"><h2>登记侵染治理案件</h2><button value="cancel" aria-label="关闭">×</button></div><p>可编辑下方完整建档命令。图像摘要使用 SHA-256 十六进制值。</p><textarea id="create-payload" rows="22"></textarea><div class="actions"><button value="cancel">取消</button><button id="create-submit" value="default" class="primary">登记案件</button></div><pre id="create-message"></pre></form></dialog>
+<script src="/app.js" defer></script></body></html>
